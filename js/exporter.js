@@ -334,12 +334,14 @@
 
   function updatePreview() {
     const o = readOptions();
-    const isPdf = o.format === 'pdf';
+    const isPdf = o.format === 'pdf', isCad = o.format === 'dxf';
     document.querySelectorAll('#exportDialog .pdf-only').forEach((el) => { el.hidden = !isPdf; });
-    document.querySelectorAll('#exportDialog .image-only').forEach((el) => { el.hidden = isPdf; });
+    document.querySelectorAll('#exportDialog .image-only').forEach((el) => { el.hidden = isPdf || isCad; });
+    document.querySelectorAll('#exportDialog .not-cad').forEach((el) => { el.hidden = isCad; });
     $('exTransparentRow').hidden = o.format !== 'png';
     const hasOptions = app.doc.floors.some((f) => (f.options || []).length);
-    $('exChangesRow').hidden = !hasOptions;
+    // A CAD file shows the plan as it is; the red and green markup of changes stays in PDFs and images.
+    $('exChangesRow').hidden = !hasOptions || isCad;
     if (!hasOptions || !isPdf) $('exAllOptionsRow').hidden = true;
 
     const canvas = $('exPreview');
@@ -367,7 +369,7 @@
       if (warning) { note.textContent = warning; note.className = 'export-note warn'; }
       else note.textContent = `${floors.length} page${floors.length > 1 ? 's' : ''}. Scale: ${scaleName(resolveScale(o, floors))}. Print at 100% ("Actual size") for true scale.`;
     } else {
-      const size = imageSize(floor, o.pxPerIn, o);
+      const size = imageSize(floor, isCad ? 8 : o.pxPerIn, o);
       if (!size) {
         setSize(440, 200);
         c.fillStyle = '#fff';
@@ -379,14 +381,17 @@
       setSize(Math.ceil(size.b.w * k), Math.ceil(size.b.h * k));
       const kr = k * ratio;
       const R = Rn.makeR(c, kr, -size.b.minX * kr, -size.b.minY * kr, Math.max(0.5, k / Math.max(o.pxPerIn / 3, 1)) * ratio);
-      Rn.drawPlan(R, floor, app.geo(floor), floorOptions({ ...o, transparent: false }, canvas.width, canvas.height, floor));
-      note.textContent = `${size.w} x ${size.h} pixels${size.limited ? ' (reduced to the maximum image size)' : ''}.`;
+      const shown = isCad ? { ...o, transparent: false, grid: false, changes: false } : { ...o, transparent: false };
+      Rn.drawPlan(R, floor, app.geo(floor), floorOptions(shown, canvas.width, canvas.height, floor));
+      if (isCad) note.textContent = FP.cad.describe(floor, o);
+      else note.textContent = `${size.w} x ${size.h} pixels${size.limited ? ' (reduced to the maximum image size)' : ''}.`;
     }
   }
 
-  function exportName(ext) {
-    const base = (app.doc.name || 'floorplan').replace(/[\\/:*?"<>|]+/g, '-');
-    return `${base}.${ext}`;
+  function exportName(ext, part) {
+    const clean = (v) => v.replace(/[\\/:*?"<>|]+/g, '-');
+    const base = clean(app.doc.name || 'floorplan');
+    return part ? `${base} - ${clean(part)}.${ext}` : `${base}.${ext}`;
   }
 
   // A finished export the browser wouldn't share without a fresh tap: { blob, name }. The
@@ -419,6 +424,12 @@
       if (o.format === 'pdf') {
         blob = await buildPdf(o);
         name = exportName('pdf');
+      } else if (o.format === 'dxf') {
+        const floor = app.floor();
+        if (!boundsOf(floor, o)) { app.toast('This floor is empty, so there is nothing to export.', true); return; }
+        blob = new Blob([FP.cad.buildDxf(floor, o)], { type: 'application/dxf' });
+        // With more than one floor, the file says which floor it holds.
+        name = exportName('dxf', app.doc.floors.length > 1 ? floor.name || 'Floor' : '');
       } else {
         blob = await buildImage(o);
         if (!blob) { app.toast('This floor is empty, so there is nothing to export.', true); return; }

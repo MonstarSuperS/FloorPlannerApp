@@ -6,9 +6,9 @@
   <!-- Only the app's own files may run or style the page; drawings opened from files can never add code. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>FloorPlanner</title>
-  <script src="js/device.js?v=52a78c0"></script>
-  <script src="js/prefs.js?v=52a78c0"></script>
-  <link rel="stylesheet" href="css/app.css?v=52a78c0">
+  <script src="js/device.js?v=2ac943b"></script>
+  <script src="js/prefs.js?v=2ac943b"></script>
+  <link rel="stylesheet" href="css/app.css?v=2ac943b">
 </head>
 <body>
   <header id="topbar">
@@ -316,6 +316,7 @@
             <option value="pdf">PDF</option>
             <option value="png">PNG image</option>
             <option value="jpeg">JPEG image</option>
+            <option value="dxf">DXF (CAD drawing)</option>
           </select>
         </label>
         <label class="field pdf-only"><span>Paper</span><select id="exPaper"></select></label>
@@ -346,7 +347,7 @@
         <label class="check"><input type="checkbox" id="exLabels" checked><span>Text</span></label>
         <label class="check"><input type="checkbox" id="exGuides"><span>Construction lines</span></label>
         <label class="check" id="exChangesRow"><input type="checkbox" id="exChanges" checked><span>Design option changes (red demolition, green new)</span></label>
-        <label class="check"><input type="checkbox" id="exGrid"><span>Grid</span></label>
+        <label class="check not-cad" id="exGridRow"><input type="checkbox" id="exGrid"><span>Grid</span></label>
       </div>
       <div class="export-preview">
         <canvas id="exPreview" width="440" height="300"></canvas>
@@ -359,28 +360,29 @@
     </form>
   </dialog>
 
-  <script src="js/units.js?v=52a78c0"></script>
-  <script src="js/geometry.js?v=52a78c0"></script>
-  <script src="js/model.js?v=52a78c0"></script>
-  <script src="js/merge.js?v=52a78c0"></script>
-  <script src="js/options.js?v=52a78c0"></script>
-  <script src="js/rooms.js?v=52a78c0"></script>
-  <script src="js/fixtures.js?v=52a78c0"></script>
-  <script src="js/shapes.js?v=52a78c0"></script>
-  <script src="js/render.js?v=52a78c0"></script>
-  <script src="js/stairs.js?v=52a78c0"></script>
-  <script src="js/groups.js?v=52a78c0"></script>
-  <script src="js/describe.js?v=52a78c0"></script>
-  <script src="js/gestures.js?v=52a78c0"></script>
-  <script src="js/walk.js?v=52a78c0"></script>
-  <script src="js/app.js?v=52a78c0"></script>
-  <script src="js/fileio.js?v=52a78c0"></script>
-  <script src="js/exporter.js?v=52a78c0"></script>
-  <script src="js/interact.js?v=52a78c0"></script>
-  <script src="js/viewer.js?v=52a78c0"></script>
-  <script src="js/walker.js?v=52a78c0"></script>
-  <script src="js/ui.js?v=52a78c0"></script>
-  <script src="js/settings.js?v=52a78c0"></script>
-  <script src="js/main.js?v=52a78c0"></script>
+  <script src="js/units.js?v=2ac943b"></script>
+  <script src="js/geometry.js?v=2ac943b"></script>
+  <script src="js/model.js?v=2ac943b"></script>
+  <script src="js/merge.js?v=2ac943b"></script>
+  <script src="js/options.js?v=2ac943b"></script>
+  <script src="js/rooms.js?v=2ac943b"></script>
+  <script src="js/fixtures.js?v=2ac943b"></script>
+  <script src="js/shapes.js?v=2ac943b"></script>
+  <script src="js/render.js?v=2ac943b"></script>
+  <script src="js/stairs.js?v=2ac943b"></script>
+  <script src="js/groups.js?v=2ac943b"></script>
+  <script src="js/describe.js?v=2ac943b"></script>
+  <script src="js/gestures.js?v=2ac943b"></script>
+  <script src="js/walk.js?v=2ac943b"></script>
+  <script src="js/app.js?v=2ac943b"></script>
+  <script src="js/fileio.js?v=2ac943b"></script>
+  <script src="js/exporter.js?v=2ac943b"></script>
+  <script src="js/cad.js?v=2ac943b"></script>
+  <script src="js/interact.js?v=2ac943b"></script>
+  <script src="js/viewer.js?v=2ac943b"></script>
+  <script src="js/walker.js?v=2ac943b"></script>
+  <script src="js/ui.js?v=2ac943b"></script>
+  <script src="js/settings.js?v=2ac943b"></script>
+  <script src="js/main.js?v=2ac943b"></script>
 </body>
 </html>

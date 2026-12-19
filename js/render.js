@@ -731,5 +731,5 @@
     return geo;
   }
 
-  FP.render = { PALETTES, makeR, textScale, textWidth, roomLabelFit, drawPlan, drawOpening, drawFixture, drawDim, drawLabel, dimGeometry, tagText, buildGeo, wallPath };
+  FP.render = { PALETTES, makeR, textScale, textWidth, roomLabelFit, drawPlan, drawOpening, drawFixture, drawDim, drawLabel, dimGeometry, tagText, buildGeo, wallPath, drawDividers, drawGuides, drawRoomLabels, drawWallLengths };
 })(globalThis);
