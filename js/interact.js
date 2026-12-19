@@ -9,6 +9,9 @@
   const DRAG_START_PX = 3;
   const MIN_FIXTURE = 6;
   const MIN_WALL = 0.5;
+  // Lines, shapes and dimensions can be much shorter than a wall: countertop and cabinet details
+  // such as a 3 mm (1/8") reveal. 1/32" is about 0.8 mm.
+  const MIN_SHAPE = 1 / 32;
   const ACCENT = '#1f6feb';
   const BAD = '#cf3a24';
 
@@ -597,7 +600,7 @@
   function finishPoly() {
     const d = app.shapeDraft;
     if (!d || app.shapeKind !== 'poly') return false;
-    const pts = d.pts.filter((p, i) => !i || G.dist(p, d.pts[i - 1]) >= MIN_WALL);
+    const pts = d.pts.filter((p, i) => !i || G.dist(p, d.pts[i - 1]) >= MIN_SHAPE);
     app.shapeDraft = null;
     clearTyping();
     if (pts.length >= 2) { addShape({ kind: 'poly', pts, closed: false }); return true; }
@@ -622,19 +625,19 @@
     const last = d.pts[d.pts.length - 1];
     if (kind === 'poly') {
       if (closesPoly(d, t)) { app.shapeDraft = null; clearTyping(); addShape({ kind: 'poly', pts: d.pts.slice(), closed: true }); return; }
-      if (G.dist(t, last) >= MIN_WALL) d.pts.push({ x: t.x, y: t.y });
+      if (G.dist(t, last) >= MIN_SHAPE) d.pts.push({ x: t.x, y: t.y });
       clearTyping();
       return;
     }
     if (kind === 'arc' && d.pts.length === 1) {
-      if (G.dist(t, last) >= MIN_WALL) d.pts.push({ x: t.x, y: t.y });
+      if (G.dist(t, last) >= MIN_SHAPE) d.pts.push({ x: t.x, y: t.y });
       clearTyping();
       return;
     }
     const shape = shapeDraftShape();
     if (kind === 'arc' && shape.kind !== 'arc') { app.toast('Move away from the line between the ends to bend the arc.', true); return; }
     const size = shape.kind === 'line' || shape.kind === 'arc' ? FP.shapes.length(shape) : Math.min(shape.w, shape.d);
-    if (!(size >= MIN_WALL)) return;
+    if (!(size >= MIN_SHAPE)) return;
     addShape(shape);
   }
 
@@ -1549,7 +1552,7 @@
         return;
       case 'shape-resize': {
         const sh = byId(floor.shapes, hit.id);
-        app.drag = { type: 'resize', fx: sh, hx: hit.hx, hy: hit.hy, w0: sh.w, d0: sh.d, cx: sh.x, cy: sh.y, min: MIN_WALL, circle: !!sh.circle };
+        app.drag = { type: 'resize', fx: sh, hx: hit.hx, hy: hit.hy, w0: sh.w, d0: sh.d, cx: sh.x, cy: sh.y, min: MIN_SHAPE, circle: !!sh.circle };
         return;
       }
       case 'shape-rotate':
@@ -1712,7 +1715,7 @@
             const was = sh[k];
             sh[k] = p;
             const m = FP.shapes.arcMid(sh.a, sh.b, sh.m);
-            if (m && G.dist(sh.a, sh.b) >= MIN_WALL) sh.m = m; else sh[k] = was;
+            if (m && G.dist(sh.a, sh.b) >= MIN_SHAPE) sh.m = m; else sh[k] = was;
           }
         } else sh[k] = p;
         app.requestRender();
@@ -1862,7 +1865,7 @@
       const t = dimSnap(world);
       const end = dimEndFor(t);
       if (!draft) app.dimDraft = end;
-      else if (G.dist(draft, t) >= MIN_WALL) app.dimDraft = { a: draft, b: end, placing: true };
+      else if (G.dist(draft, t) >= MIN_SHAPE) app.dimDraft = { a: draft, b: end, placing: true };
       app.requestRender();
       return;
     }

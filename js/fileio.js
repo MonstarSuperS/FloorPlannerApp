@@ -127,7 +127,7 @@
     const linked = handle && session.hasHandle && handle.name === session.fileName ? handle : null;
     app.loadDoc(session.doc, linked, session.fileName);
     if (view && Number.isFinite(view.scale) && Number.isFinite(view.ox) && Number.isFinite(view.oy)) {
-      Object.assign(app.view, { scale: Math.max(0.2, Math.min(40, view.scale)), ox: view.ox, oy: view.oy });
+      Object.assign(app.view, { scale: Math.max(app.MIN_SCALE, Math.min(app.MAX_SCALE, view.scale)), ox: view.ox, oy: view.oy });
       if (['show', 'fade', 'hide'].includes(view.stairs)) app.view.stairs = view.stairs;
       if (typeof view.changes === 'boolean') app.view.changes = view.changes;
       app.emit('view');

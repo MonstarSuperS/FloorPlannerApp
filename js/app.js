@@ -261,6 +261,13 @@
     app.requestRender();
   };
 
+  // Screen pixels per inch. Zooming in goes far enough that a 3 mm (1/8") gap is about 47 pixels
+  // across, clear of the snap reach, so its ends can be clicked and its dimension text fits.
+  // Fitting the plan to the screen stops much sooner, so a small drawing isn't blown up huge.
+  app.MIN_SCALE = 0.2;
+  app.MAX_SCALE = 400;
+  const FIT_MAX_SCALE = 40;
+
   app.fitView = () => {
     const floor = app.floor();
     const bounds = M.floorBounds(floor, app.geo(floor), app.settings().showGuides);
@@ -268,7 +275,7 @@
     const pad = 60;
     const w = Math.max(bounds.maxX - bounds.minX, 24), h = Math.max(bounds.maxY - bounds.minY, 24);
     const s = Math.min((app.viewport.width - pad * 2) / w, (app.viewport.height - pad * 2) / h);
-    app.view.scale = Math.max(0.2, Math.min(40, s));
+    app.view.scale = Math.max(app.MIN_SCALE, Math.min(FIT_MAX_SCALE, s));
     app.view.ox = app.viewport.width / 2 - ((bounds.minX + bounds.maxX) / 2) * app.view.scale;
     app.view.oy = app.viewport.height / 2 - ((bounds.minY + bounds.maxY) / 2) * app.view.scale;
     app.emit('view');
@@ -277,7 +284,7 @@
 
   app.zoomAt = (sx, sy, factor) => {
     const v = app.view;
-    const next = Math.max(0.2, Math.min(40, v.scale * factor));
+    const next = Math.max(app.MIN_SCALE, Math.min(app.MAX_SCALE, v.scale * factor));
     const wx = (sx - v.ox) / v.scale, wy = (sy - v.oy) / v.scale;
     v.scale = next;
     v.ox = sx - wx * next;
